@@ -1,7 +1,0 @@
-[
-  { "label": "5%", "discountPercent": 5, "weight": 40 },
-  { "label": "10%", "discountPercent": 10, "weight": 30 },
-  { "label": "15%", "discountPercent": 15, "weight": 15 },
-  { "label": "20%", "discountPercent": 20, "weight": 10 },
-  { "label": "30%", "discountPercent": 30, "weight": 5 }
-]
