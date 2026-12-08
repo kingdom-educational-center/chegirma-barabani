@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // users va phones faqat birga, bitta so'rovda yaratiladi. Keyin ularni brauzer o'zgartira olmaydi.
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['phone', 'username', 'createdAt', 'hasSpun'])
+        && request.resource.data.phone is string
+        && request.resource.data.phone.matches('^[+]998[2-9][0-9]{8}$')
+        && request.resource.data.username is string
+        && request.resource.data.username == request.resource.data.username.trim()
+        && request.resource.data.username.size() >= 3
+        && request.resource.data.username.size() <= 20
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.hasSpun == false
+        && getAfter(/databases/$(database)/documents/phones/$(request.resource.data.phone)).data.uid == uid;
+    }
+
+    // O'qish yopiq. Raqam band bo'lsa, yozish "update" hisoblanadi va rad etiladi.
+    match /phones/{phone} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone == phone;
+    }
+
+    // Natijani faqat spinWheel funksiyasi yozadi.
+    match /spins/{uid} {
+      allow get: if isOwner(uid);
+    }
+
+    match /config/wheel {
+      allow get: if true;
+    }
+  }
+}
