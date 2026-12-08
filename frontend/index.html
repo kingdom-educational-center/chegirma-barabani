@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chegirma barabani | Kingdom Education</title>
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="status" class="stage">
+  <img class="mark" src="assets/mark.svg" alt="Kingdom Education">
+  <h1 id="status-title">Yuklanmoqda…</h1>
+  <p id="status-text" class="note" role="status"></p>
+  <button id="retry" class="spin" type="button" hidden>Qayta urinish</button>
+</main>
+
+<main id="register" class="stage" hidden>
+  <img class="mark" src="assets/mark.svg" alt="Kingdom Education">
+  <h1>Ro‘yxatdan o‘ting va chegirma yuting</h1>
+  <form id="form" novalidate>
+    <label for="username">Ismingiz</label>
+    <input id="username" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="20" aria-describedby="username-error">
+    <p id="username-error" class="error" role="alert"></p>
+    <label for="phone">Telefon raqamingiz</label>
+    <div class="phone"><span aria-hidden="true">+998</span><input id="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="done" placeholder="90 123 45 67" aria-describedby="phone-error"></div>
+    <p id="phone-error" class="error" role="alert"></p>
+    <button id="submit" class="spin">Davom etish</button>
+    <p class="note">Bitta raqamga bitta imkoniyat. Raqamingiz chegirmani rasmiylashtirish uchun kerak.</p>
+  </form>
+</main>
+
+<main id="play" class="stage" hidden>
+  <h1 id="hello" tabindex="-1">Barabanni aylantiring</h1>
+  <div class="wheel">
+    <canvas id="wheel" aria-hidden="true"></canvas>
+    <img class="hub" src="assets/mark.svg" alt="">
+    <svg class="pointer" viewBox="0 0 60 60" aria-hidden="true"><path d="M4 30 54 6V54Z"/></svg>
+  </div>
+  <section id="ready">
+    <button id="spin" class="spin" type="button">Aylantirish</button>
+    <p id="message" class="note" role="status"></p>
+  </section>
+</main>
+
+<main id="result" class="stage" hidden>
+  <img class="mark" src="assets/mark.svg" alt="Kingdom Education">
+  <h1 id="result-title"></h1>
+  <p id="prize" tabindex="-1"></p>
+  <section id="promo">
+    <p>Promokodingiz</p>
+    <p id="code"></p>
+    <p>Markazga kelganda shu kodni va <b id="result-phone"></b> raqamini ayting. Ekranni suratga olib qo‘ying.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

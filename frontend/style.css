@@ -1,0 +1,48 @@
+:root { --purple: #5b0079; --yellow: #ffcc00; --ink: #18181b; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 15px/22px "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif; color: #fff; background: var(--purple); }
+button, input { font: inherit; }
+h1 { margin: 0; letter-spacing: -0.02em; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: 0; }
+
+.stage {
+  --size: min(calc(100vw - 64px), max(250px, calc(100svh - 290px)));
+  min-height: 100svh;
+  overflow: hidden; /* burilgan canvas burchaklari sahifani kengaytirmasin */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px 16px;
+}
+.stage h1 { max-width: 420px; font-size: 26px; line-height: 32px; text-align: center; text-wrap: balance; }
+.mark { width: 168px; height: 168px; margin: -20px 0 -24px; }
+.note { min-height: 44px; margin: 12px 0 0; text-align: center; }
+.spin { width: 100%; max-width: 400px; height: 56px; margin-top: 4px; border: 0; border-radius: 8px; background: var(--yellow); color: #3d0052; font-size: 19px; font-weight: 700; cursor: pointer; }
+.spin:hover { background: #ffdb4d; }
+.spin:disabled { opacity: 0.7; cursor: default; }
+
+#form, #ready, #promo { width: min(400px, 100%); }
+#form label { display: block; margin-bottom: 4px; font-weight: 600; }
+#form input { width: 100%; min-width: 0; height: 48px; padding: 10px 12px; border: 0; border-radius: 8px; color: var(--ink); background: #fff; font-size: 17px; }
+.error { min-height: 22px; margin: 4px 0 8px; color: var(--yellow); font-weight: 600; }
+.phone { cursor: text; display: flex; align-items: center; border-radius: 8px; background: #fff; color: var(--ink); }
+.phone span { padding-left: 12px; font-size: 17px; font-weight: 600; }
+#form .phone input { padding-left: 8px; }
+.phone:focus-within { outline: 3px solid #fff; outline-offset: 2px; }
+.phone input:focus-visible { outline: 0; }
+
+.wheel { position: relative; width: var(--size); height: var(--size); }
+.wheel canvas { display: block; width: 100%; height: 100%; border-radius: 50%; border: 8px solid var(--yellow); background: var(--yellow); }
+.hub { position: absolute; inset: 39%; width: 22%; height: 22%; border-radius: 50%; border: 6px solid var(--yellow); }
+.pointer { position: absolute; right: -4%; top: 45.5%; width: 9%; height: 9%; }
+.pointer path { fill: #fff; stroke: var(--purple); stroke-width: 4; stroke-linejoin: round; }
+
+#prize { margin: 0; font-size: clamp(56px, 20vw, 88px); font-weight: 700; line-height: 1.1; color: var(--yellow); text-align: center; overflow-wrap: anywhere; }
+#promo { text-align: center; font-size: 17px; line-height: 25px; }
+#promo p { margin: 0; }
+#promo b { white-space: nowrap; }
+#promo #code { margin: 8px 0 16px; padding: 12px; border-radius: 8px; background: #fff; color: #3d0052; font-size: 28px; font-weight: 700; line-height: 36px; letter-spacing: 0.04em; user-select: all; }
