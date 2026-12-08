@@ -2,6 +2,20 @@
 const TAU = Math.PI * 2;
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 
+// weight: 100 tadan nechtasida chiqishi. O'zgartirilsa, firebase/firestore.rules dagi prizeFor ham o'zgarsin.
+export const SEGMENTS = [
+  { label: '5%', discountPercent: 5, weight: 75 },
+  { label: '10%', discountPercent: 10, weight: 15 },
+  { label: '15%', discountPercent: 15, weight: 7 },
+  { label: '20%', discountPercent: 20, weight: 3 },
+];
+
+// Ro'yxatdan o'tgan vaqtning oxirgi ikki raqami (0-99) qaysi bo'lakka tushishi.
+export function segmentIndex(millis) {
+  let n = millis % 100;
+  return SEGMENTS.findIndex((s) => (n -= s.weight) < 0);
+}
+
 // Ko'rsatkich o'ng tomonda (0 radian). offset: bo'lak ichidagi to'xtash nuqtasi, 0 dan 1 gacha.
 export function targetRotation(index, weights, offset, turns) {
   const at = sum(weights.slice(0, index)) + weights[index] * offset;

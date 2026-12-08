@@ -1,9 +1,9 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, signInAnonymously, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, writeBatch, serverTimestamp, connectFirestoreEmulator } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore-lite.js';
-import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js';
-import { firebaseConfig, region } from './firebase-config.js';
-import { targetRotation, localPhone, formatPhone, drawWheel } from './wheel.js';
+
+import { firebaseConfig } from './firebase-config.js';
+import { SEGMENTS, segmentIndex, targetRotation, localPhone, formatPhone, drawWheel } from './wheel.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('wheel');
@@ -13,18 +13,14 @@ const local = ['localhost', '127.0.0.1'].includes(location.hostname);
 const app = initializeApp(local ? { apiKey: 'demo', projectId: 'demo-baraban' } : firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const functions = getFunctions(app, region);
 if (local) {
   connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
   connectFirestoreEmulator(db, '127.0.0.1', 8080);
-  connectFunctionsEmulator(functions, '127.0.0.1', 5001);
 }
-const spinWheel = httpsCallable(functions, 'spinWheel');
 
 let uid;
 let phone; // +998901234567
-let segments = [];
-const draw = () => drawWheel(canvas, segments);
+const draw = () => drawWheel(canvas, SEGMENTS);
 
 function view(id) {
   for (const name of ['status', 'register', 'play', 'result']) $(name).hidden = name !== id;
@@ -43,14 +39,11 @@ function showPlay() {
   $('hello').focus();
 }
 
-function showResult({ prizeLabel, discountPercent, promoCode }, already) {
-  const won = discountPercent > 0;
-  if (!won) $('result-title').textContent = 'Bu safar chegirma chiqmadi';
-  else $('result-title').textContent = already ? 'Siz yutgan chegirma' : 'Tabriklaymiz! Chegirmangiz';
+function showResult({ prizeLabel, promoCode }, already) {
+  $('result-title').textContent = already ? 'Siz yutgan chegirma' : 'Tabriklaymiz! Chegirmangiz';
   $('prize').textContent = prizeLabel;
   $('code').textContent = promoCode;
   $('result-phone').textContent = `+998 ${formatPhone(localPhone(phone))}`;
-  $('promo').hidden = !won;
   view('result');
   $('prize').focus();
 }
@@ -60,12 +53,10 @@ async function start() {
   showStatus('Yuklanmoqda…');
   try {
     uid = (await signInAnonymously(auth)).user.uid;
-    const [user, spin, config] = await Promise.all([
+    const [user, spin] = await Promise.all([
       getDoc(doc(db, 'users', uid)),
       getDoc(doc(db, 'spins', uid)),
-      getDoc(doc(db, 'config', 'wheel')),
     ]);
-    segments = config.data()?.segments ?? [];
     phone = user.data()?.phone;
     if (user.exists() && spin.exists()) showResult(spin.data(), true);
     else if (user.exists()) showPlay();
@@ -152,28 +143,44 @@ $('form').addEventListener('submit', async (e) => {
   $('submit').disabled = false;
 });
 
-// Baraban: natijani server tanlaydi, animatsiya o'sha bo'lakda to'xtaydi.
+// Chegirma ro'yxatdan o'tgan vaqtdan chiqadi (bu vaqtni server yozgan). Qoidalar natijani qayta hisoblab tekshiradi.
+async function saveSpin() {
+  const userRef = doc(db, 'users', uid);
+  const spinRef = doc(db, 'spins', uid);
+  const user = (await getDoc(userRef)).data();
+  const index = segmentIndex(user.createdAt.toMillis());
+  const { label, discountPercent } = SEGMENTS[index];
+  const result = { username: user.username, phone: user.phone, prizeLabel: label, discountPercent, promoCode: `SPIN-${uid.slice(0, 6).toUpperCase()}` };
+  try {
+    const batch = writeBatch(db);
+    batch.set(spinRef, { ...result, spunAt: serverTimestamp() });
+    batch.update(userRef, { hasSpun: true });
+    await batch.commit();
+  } catch (error) {
+    // Oldingi urinish yozilib, javobi yetib kelmagan bo'lishi mumkin.
+    if (!(await getDoc(spinRef)).exists()) throw error;
+  }
+  return { index, result };
+}
+
+// Baraban avval natijani saqlaydi, keyin o'sha bo'lakda to'xtaydi.
 $('spin').addEventListener('click', async () => {
   $('spin').disabled = true;
   $('spin').textContent = 'Aylanmoqda…';
   $('message').textContent = '';
   try {
-    const { data } = await spinWheel();
-    if (!data.already) {
-      segments = data.segments;
-      draw();
-      const end = targetRotation(data.index, segments.map((s) => s.weight), 0.15 + Math.random() * 0.7, 7);
-      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      await canvas.animate(
-        [{ transform: 'rotate(0rad)' }, { transform: `rotate(${end}rad)` }],
-        { duration: calm ? 0 : 5000, easing: 'cubic-bezier(0.12, 0.7, 0.1, 1)', fill: 'forwards' },
-      ).finished;
-      await new Promise((r) => setTimeout(r, 1200)); // qayerda to'xtagani ko'rinsin
-    }
-    showResult(data, data.already);
+    const { index, result } = await saveSpin();
+    const end = targetRotation(index, SEGMENTS.map((s) => s.weight), 0.15 + Math.random() * 0.7, 7);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    await canvas.animate(
+      [{ transform: 'rotate(0rad)' }, { transform: `rotate(${end}rad)` }],
+      { duration: calm ? 0 : 5000, easing: 'cubic-bezier(0.12, 0.7, 0.1, 1)', fill: 'forwards' },
+    ).finished;
+    await new Promise((r) => setTimeout(r, 1200)); // qayerda to'xtagani ko'rinsin
+    showResult(result, false);
   } catch (error) {
     console.error(error);
-    $('message').textContent = error.code === 'functions/failed-precondition' ? error.message : 'Aylanmadi. Internetni tekshirib, qayta urinib ko‘ring.';
+    $('message').textContent = 'Aylanmadi. Internetni tekshirib, qayta urinib ko‘ring.';
     $('spin').textContent = 'Aylantirish';
     $('spin').disabled = false;
   }
