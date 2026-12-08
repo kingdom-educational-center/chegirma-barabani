@@ -5,7 +5,14 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // users va phones faqat birga, bitta so'rovda yaratiladi. Keyin ularni brauzer o'zgartira olmaydi.
+    // Chegirma ro'yxatdan o'tgan vaqtning millisekundidan chiqadi: 75% / 15% / 7% / 3%.
+    // Bu vaqtni server yozadi. frontend/wheel.js dagi SEGMENTS bilan bir xil bo'lishi kerak.
+    function prizeFor(createdAt) {
+      let n = createdAt.toMillis() % 100;
+      return n < 75 ? 5 : (n < 90 ? 10 : (n < 97 ? 15 : 20));
+    }
+
+    // users va phones faqat birga, bitta so'rovda yaratiladi. Keyin faqat hasSpun natija bilan birga o'zgaradi.
     match /users/{uid} {
       allow get: if isOwner(uid);
       allow create: if isOwner(uid)
@@ -19,6 +26,10 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && request.resource.data.hasSpun == false
         && getAfter(/databases/$(database)/documents/phones/$(request.resource.data.phone)).data.uid == uid;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hasSpun'])
+        && request.resource.data.hasSpun == true
+        && existsAfter(/databases/$(database)/documents/spins/$(uid));
     }
 
     // O'qish yopiq. Raqam band bo'lsa, yozish "update" hisoblanadi va rad etiladi.
@@ -29,13 +40,23 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone == phone;
     }
 
-    // Natijani faqat spinWheel funksiyasi yozadi.
+    // Natija: ism, raqam, chegirma va promokod. Faqat bir marta yoziladi.
+    // get() ataylab: ro'yxatdan o'tish oldinroq, alohida so'rovda bo'lgan bo'lishi shart.
+    // getAfter() bo'lsa, odam ikkalasini birga yuborib, 20% chiqquncha qayta urinishi mumkin edi.
     match /spins/{uid} {
+      function user() {
+        return get(/databases/$(database)/documents/users/$(uid)).data;
+      }
       allow get: if isOwner(uid);
-    }
-
-    match /config/wheel {
-      allow get: if true;
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['username', 'phone', 'prizeLabel', 'discountPercent', 'promoCode', 'spunAt'])
+        && request.resource.data.username == user().username
+        && request.resource.data.phone == user().phone
+        && request.resource.data.discountPercent == prizeFor(user().createdAt)
+        && request.resource.data.prizeLabel == string(prizeFor(user().createdAt)) + '%'
+        && request.resource.data.promoCode == 'SPIN-' + uid[0:6].upper()
+        && request.resource.data.spunAt == request.time
+        && getAfter(/databases/$(database)/documents/users/$(uid)).data.hasSpun == true;
     }
   }
 }
