@@ -1,6 +1,6 @@
 # Chegirma barabani: GitHub Pages + Firebase
 
-Odam saytga kiradi, ismi va telefon raqamini yozadi, barabanni bir marta aylantiradi, chegirma va promokod oladi.
+Odam saytga kiradi, ismi va telefon raqamini yozadi, barabanni bir marta aylantiradi, chegirma oladi.
 
 Sayt: https://kingdom-educational-center.github.io/chegirma-barabani/
 
@@ -11,11 +11,11 @@ Sayt: https://kingdom-educational-center.github.io/chegirma-barabani/
 
 [Firestore](https://console.firebase.google.com/project/kingdom-random-wheele/firestore)’da:
 
-- `spins`: natijalar. Har birida ism (`username`), raqam (`phone`), chegirma (`discountPercent`), promokod (`promoCode`) va vaqt (`spunAt`).
+- `spins`: natijalar. Har birida ism (`username`), raqam (`phone`), chegirma (`discountPercent`) va vaqt (`spunAt`).
 - `users`: ro‘yxatdan o‘tganlar, hali aylantirmaganlar ham.
 - `phones`: bitta raqam ikki marta o‘tmasligi uchun.
 
-Promokodni tekshirish uchun `spins` ni `promoCode` bo‘yicha filtrlang.
+Mijozni topish uchun `spins` ni `phone` bo‘yicha (`+998901234567` ko‘rinishida) filtrlang.
 
 ## Chegirma qanday tanlanadi
 
@@ -25,6 +25,8 @@ Promokodni tekshirish uchun `spins` ni `promoCode` bo‘yicha filtrlang.
 | 10% | 15 |
 | 15% | 7 |
 | 20% | 3 |
+
+Barabandagi bo‘laklar teng, ehtimol esa shu jadvaldagidek.
 
 Natija ro‘yxatdan o‘tgan vaqtning millisekundidan chiqadi. Bu vaqtni Firebase serveri yozadi. Natija saqlanayotganda qoidalar uni qayta hisoblaydi va noto‘g‘risini rad etadi.
 
