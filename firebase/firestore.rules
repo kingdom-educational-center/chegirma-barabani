@@ -40,7 +40,7 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.phone == phone;
     }
 
-    // Natija: ism, raqam, chegirma va promokod. Faqat bir marta yoziladi.
+    // Natija: ism, raqam va chegirma. Faqat bir marta yoziladi.
     // get() ataylab: ro'yxatdan o'tish oldinroq, alohida so'rovda bo'lgan bo'lishi shart.
     // getAfter() bo'lsa, odam ikkalasini birga yuborib, 20% chiqquncha qayta urinishi mumkin edi.
     match /spins/{uid} {
@@ -49,12 +49,11 @@ service cloud.firestore {
       }
       allow get: if isOwner(uid);
       allow create: if isOwner(uid)
-        && request.resource.data.keys().hasOnly(['username', 'phone', 'prizeLabel', 'discountPercent', 'promoCode', 'spunAt'])
+        && request.resource.data.keys().hasOnly(['username', 'phone', 'prizeLabel', 'discountPercent', 'spunAt'])
         && request.resource.data.username == user().username
         && request.resource.data.phone == user().phone
         && request.resource.data.discountPercent == prizeFor(user().createdAt)
         && request.resource.data.prizeLabel == string(prizeFor(user().createdAt)) + '%'
-        && request.resource.data.promoCode == 'SPIN-' + uid[0:6].upper()
         && request.resource.data.spunAt == request.time
         && getAfter(/databases/$(database)/documents/users/$(uid)).data.hasSpun == true;
     }
