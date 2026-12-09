@@ -20,7 +20,7 @@ if (local) {
 
 let uid;
 let phone; // +998901234567
-const draw = () => drawWheel(canvas, SEGMENTS);
+const draw = () => drawWheel(canvas);
 
 function view(id) {
   for (const name of ['status', 'register', 'play', 'result']) $(name).hidden = name !== id;
@@ -39,10 +39,9 @@ function showPlay() {
   $('hello').focus();
 }
 
-function showResult({ prizeLabel, promoCode }, already) {
+function showResult({ prizeLabel }, already) {
   $('result-title').textContent = already ? 'Siz yutgan chegirma' : 'Tabriklaymiz! Chegirmangiz';
   $('prize').textContent = prizeLabel;
-  $('code').textContent = promoCode;
   $('result-phone').textContent = `+998 ${formatPhone(localPhone(phone))}`;
   view('result');
   $('prize').focus();
@@ -150,7 +149,7 @@ async function saveSpin() {
   const user = (await getDoc(userRef)).data();
   const index = segmentIndex(user.createdAt.toMillis());
   const { label, discountPercent } = SEGMENTS[index];
-  const result = { username: user.username, phone: user.phone, prizeLabel: label, discountPercent, promoCode: `SPIN-${uid.slice(0, 6).toUpperCase()}` };
+  const result = { username: user.username, phone: user.phone, prizeLabel: label, discountPercent };
   try {
     const batch = writeBatch(db);
     batch.set(spinRef, { ...result, spunAt: serverTimestamp() });
@@ -170,7 +169,7 @@ $('spin').addEventListener('click', async () => {
   $('message').textContent = '';
   try {
     const { index, result } = await saveSpin();
-    const end = targetRotation(index, SEGMENTS.map((s) => s.weight), 0.15 + Math.random() * 0.7, 7);
+    const end = targetRotation(index, 0.15 + Math.random() * 0.7, 7);
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     await canvas.animate(
       [{ transform: 'rotate(0rad)' }, { transform: `rotate(${end}rad)` }],

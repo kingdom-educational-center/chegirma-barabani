@@ -1,8 +1,7 @@
 // Baraban hisobi, chizish va telefon formati.
 const TAU = Math.PI * 2;
-const sum = (a) => a.reduce((x, y) => x + y, 0);
 
-// weight: 100 tadan nechtasida chiqishi. O'zgartirilsa, firebase/firestore.rules dagi prizeFor ham o'zgarsin.
+// weight: 100 tadan nechtasida chiqishi. Barabandagi bo'laklar esa teng. O'zgartirilsa, firebase/firestore.rules dagi prizeFor ham o'zgarsin.
 export const SEGMENTS = [
   { label: '5%', discountPercent: 5, weight: 75 },
   { label: '10%', discountPercent: 10, weight: 15 },
@@ -17,9 +16,8 @@ export function segmentIndex(millis) {
 }
 
 // Ko'rsatkich o'ng tomonda (0 radian). offset: bo'lak ichidagi to'xtash nuqtasi, 0 dan 1 gacha.
-export function targetRotation(index, weights, offset, turns) {
-  const at = sum(weights.slice(0, index)) + weights[index] * offset;
-  return (turns - at / sum(weights)) * TAU;
+export function targetRotation(index, offset, turns) {
+  return (turns - (index + offset) / SEGMENTS.length) * TAU;
 }
 
 // Yozilgan yoki joylangan matndan +998 dan keyingi raqamlarni ajratadi.
@@ -40,8 +38,7 @@ const COLORS = [
   { fill: '#f1e2f3', text: '#3d0052' },
 ];
 
-// Bo'lak kengligi uning ehtimoliga (weight) mos.
-export function drawWheel(canvas, segments) {
+export function drawWheel(canvas) {
   const size = canvas.clientWidth;
   const dpr = window.devicePixelRatio || 1;
   canvas.width = canvas.height = Math.round(size * dpr);
@@ -53,13 +50,11 @@ export function drawWheel(canvas, segments) {
   ctx.fillRect(-r, -r, size, size);
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  const visible = segments.filter((s) => s.weight > 0);
-  const total = sum(visible.map((s) => s.weight));
-  let start = 0;
-  visible.forEach(({ label, weight }, i) => {
-    const step = (weight / total) * TAU;
+  const step = TAU / SEGMENTS.length;
+  SEGMENTS.forEach(({ label }, i) => {
+    const start = i * step;
     // Oxirgi va birinchi bo'lak ham yonma-yon: ranglari bir xil bo'lmasin.
-    const clash = i > 0 && i === visible.length - 1 && i % COLORS.length === 0;
+    const clash = i > 0 && i === SEGMENTS.length - 1 && i % COLORS.length === 0;
     const color = COLORS[clash ? 1 : i % COLORS.length];
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -68,10 +63,9 @@ export function drawWheel(canvas, segments) {
     ctx.fill();
     ctx.save();
     ctx.rotate(start + step / 2);
-    ctx.font = `700 ${Math.min(r * (label.length < 6 ? 0.17 : 0.1), step * r * 0.4)}px "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.font = `700 ${r * 0.2}px "Plus Jakarta Sans", system-ui, sans-serif`;
     ctx.fillStyle = color.text;
     ctx.fillText(label, r * 0.88, 0, r * 0.6);
     ctx.restore();
-    start += step;
   });
 }

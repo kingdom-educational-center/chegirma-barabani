@@ -25,7 +25,7 @@ h1 { margin: 0; letter-spacing: -0.02em; }
 .spin:hover { background: #ffdb4d; }
 .spin:disabled { opacity: 0.7; cursor: default; }
 
-#form, #ready, #promo { width: min(400px, 100%); }
+#form, #ready { width: min(400px, 100%); }
 #form label { display: block; margin-bottom: 4px; font-weight: 600; }
 #form input { width: 100%; min-width: 0; height: 48px; padding: 10px 12px; border: 0; border-radius: 8px; color: var(--ink); background: #fff; font-size: 17px; }
 .error { min-height: 22px; margin: 4px 0 8px; color: var(--yellow); font-weight: 600; }
@@ -42,7 +42,5 @@ h1 { margin: 0; letter-spacing: -0.02em; }
 .pointer path { fill: #fff; stroke: var(--purple); stroke-width: 4; stroke-linejoin: round; }
 
 #prize { margin: 0; font-size: clamp(56px, 20vw, 88px); font-weight: 700; line-height: 1.1; color: var(--yellow); text-align: center; overflow-wrap: anywhere; }
-#promo { text-align: center; font-size: 17px; line-height: 25px; }
-#promo p { margin: 0; }
-#promo b { white-space: nowrap; }
-#promo #code { margin: 8px 0 16px; padding: 12px; border-radius: 8px; background: #fff; color: #3d0052; font-size: 28px; font-weight: 700; line-height: 36px; letter-spacing: 0.04em; user-select: all; }
+#info { width: min(400px, 100%); margin: 0; text-align: center; font-size: 17px; line-height: 25px; }
+#info b { white-space: nowrap; }
